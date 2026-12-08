@@ -5,7 +5,9 @@ agents, without secrets) and the profiles (the money rules of one
 jurisdiction each). A product mounts it whole into velpay through its slot
 `velpay-config` (`contract: ">=1.0,<2"`, `{ dependency: velpay, env:
 VELPAY_CONFIG_DIR }`); the instance's passport names the package's version and
-the profile's label. Every change is a commit and a tag `vX.Y.Z`.
+the profile's label. Every change is a commit; a release is a tag `vX.Y.Z`
+made by the release button alone (Actions, release, Run workflow on `main`,
+the version `X.Y.Z`) -- a tag made otherwise turns `tag.yml` red.
 
 | file | what it holds |
 | -- | -- |
@@ -41,8 +43,11 @@ taken out of the profile) and that version in the passport -- no release of
 code.
 
 CI checks every profile by velpay at its pinned tag
-(`.github/workflows/ci.yml`); velpay's CI checks this package at its pinned
-tag.
+(`.github/workflows/ci.yml`) -- the gate of this package's release button.
+velpay checks this package at its pinned tag in its `package.yml`, an alarm
+that does not stop velpay's release. When the form of the package changes:
+a release of velpay, then a commit here pinning it with the new data, then
+the release of this package, then velpay moves its pin.
 
 | profile | for |
 | -- | -- |
