@@ -7,6 +7,9 @@
 #       type: <the name of an adapter of velpay>
 #       enabled: true | false     # false switches it off (TZ 10.10)
 #       params: { ... }           # the schema the adapter declares
+#       health:                   # errors in a row before its channels are
+#         failures: <whole, >= 1> # hidden; seconds between tries of an
+#         retry_s: <whole, >= 1>  # unhealthy one (velpay, DM-258)
 #
 # velpay has no adapter yet, so no type is known and there is no connection:
 # the connection of the agent's public test merchant comes with its adapter.
