@@ -1,0 +1,16 @@
+# The profile of the test stands and previews (TZ 7.5): only test
+# connections, never a live one. None yet -- velpay has no adapter -- so the
+# payment page answers no_method; the channels of the agent's public test
+# merchant come with its adapter.
+#
+# A channel, when there is one (every field required, no default):
+#
+#   - id: card                    # opaque, stable, no word of an agent
+#     kind: card                  # card | apple_pay | google_pay | qr
+#     direction: topup
+#     connection: <id of connections.yaml>
+#     method: <a method the agent's adapter declares>
+#     limits: { min: 100, max: null }      # the amount charged, minor units
+#     fee: { percent: "0", fixed: 0, payer: person }
+currency: UAH
+channels: []

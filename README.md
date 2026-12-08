@@ -1,0 +1,37 @@
+# velpay-config
+
+The configuration package of velpay: the connections (merchant accounts of
+agents, without secrets) and the profiles (the money rules of one
+jurisdiction each). A product mounts it whole into velpay through its slot
+`velpay-config` (`contract: ">=1.0,<2"`, `{ dependency: velpay, env:
+VELPAY_CONFIG_DIR }`); the instance's passport names the package's version and
+the profile's label. Every change is a commit and a tag `vX.Y.Z`.
+
+| file | what it holds |
+| -- | -- |
+| `primer-package.yaml` | `schema: 1`, `contract: "1.0"` -- the form of the package |
+| `connections.yaml` | `connections: {<id>: {type, enabled, params}}` |
+| `profiles/<label>.yaml` | `currency` and `channels` of the profile `<label>` |
+
+The schema of record is velpay's (`backend/app/configuration/schema/`), its
+check is velpay's command, the one the machine runs before a deploy:
+
+    python -m app.validate velpay-config <this directory>
+
+Files whose names start with `.` are the repository's and are not read; any
+other file in the root but `*.md` is refused. Every field is required and no
+money rule has a default: a zero fee is written `percent: "0"`, `fixed: 0`; no
+maximum is written `max: null`. Limits and the fixed fee are whole minor units
+of the profile's currency and bound the amount charged.
+
+Switching a connection off is a new tag with `enabled: false` (or the channel
+taken out of the profile) and that version in the passport -- no release of
+code.
+
+CI checks every profile by velpay at its pinned tag
+(`.github/workflows/ci.yml`); velpay's CI checks this package at its pinned
+tag.
+
+| profile | for |
+| -- | -- |
+| `ua-test` | test stands and previews: test connections only, never a live one; none yet |

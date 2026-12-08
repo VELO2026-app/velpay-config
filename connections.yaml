@@ -1,0 +1,13 @@
+# The connections of every profile: merchant accounts of agents, by
+# identifier. No secret is here: each enabled connection's secrets are its
+# entry of VELPAY_CONNECTION_SECRETS in the instance's passport.
+#
+#   connections:
+#     <id>:
+#       type: <the name of an adapter of velpay>
+#       enabled: true | false     # false switches it off (TZ 10.10)
+#       params: { ... }           # the schema the adapter declares
+#
+# velpay has no adapter yet, so no type is known and there is no connection:
+# the connection of the agent's public test merchant comes with its adapter.
+connections: {}

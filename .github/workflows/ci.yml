@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# A newer push cancels the older run of the same branch or pull request,
+# never of main.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    # The matrix of TZ 12.3, this side: every profile of this package by the
+    # command velpay declares in accepts.velpay-config -- velpay at its pinned
+    # tag (never its moving main), installed from its lock with hashes -- and
+    # that command's selftest planting each defect in a copy of this package.
+    name: Every profile by velpay, pinned
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: package
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/velpay
+          ref: v0.1.0
+          path: velpay
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: velpay from its lock
+        working-directory: velpay/backend
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --require-hashes -r requirements.lock
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - name: Every profile, by the command of accepts
+        working-directory: velpay/backend
+        run: |
+          python -m app.validate velpay-config "$GITHUB_WORKSPACE/package"
+          python -m app.validate --selftest "$GITHUB_WORKSPACE/package"
