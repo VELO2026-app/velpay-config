@@ -10,6 +10,8 @@
 #       health:                   # errors in a row before its channels are
 #         failures: <whole, >= 1> # hidden; seconds between tries of an
 #         retry_s: <whole, >= 1>  # unhealthy one (velpay, DM-258)
+#       attempt:                  # how long an attempt to pay lives at
+#         lifetime_s: <whole, >= 1> # the agent (velpay, DM-260)
 #
 # velpay has no adapter yet, so no type is known and there is no connection:
 # the connection of the agent's public test merchant comes with its adapter.

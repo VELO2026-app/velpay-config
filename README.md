@@ -10,7 +10,7 @@ the profile's label. Every change is a commit and a tag `vX.Y.Z`.
 | file | what it holds |
 | -- | -- |
 | `primer-package.yaml` | `schema: 1`, `contract: "1.0"` -- the form of the package |
-| `connections.yaml` | `connections: {<id>: {type, enabled, params, health}}` |
+| `connections.yaml` | `connections: {<id>: {type, enabled, params, health, attempt}}` |
 | `profiles/<label>.yaml` | `currency` and `channels` of the profile `<label>` |
 
 The schema of record is velpay's (`backend/app/configuration/schema/`), its
@@ -30,6 +30,11 @@ hides its channels from the page; every `retry_s` seconds it tries the
 connection again, and the first success brings the channels back. This is the
 state of the running instance, not a change of the package: switching off is
 `enabled`.
+
+A connection's `attempt` is `{lifetime_s}`, whole and at least 1: how long an
+attempt to pay lives at the agent. velpay gives the agent this number with
+every payment and takes a pending attempt the agent no longer knows as
+expired after it.
 
 Switching a connection off is a new tag with `enabled: false` (or the channel
 taken out of the profile) and that version in the passport -- no release of
