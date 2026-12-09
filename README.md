@@ -51,4 +51,9 @@ the release of this package, then velpay moves its pin.
 
 | profile | for |
 | -- | -- |
-| `ua-test` | test stands and previews: test connections only, never a live one; none yet |
+| `ua-test` | test stands and previews: the agent's public test merchant `test_merch_n1` only, never a live connection |
+| `ua` | the live instance of the shop: its own account `goodo_pro`; its secret in that instance's passport alone |
+
+The secrets (`merchantSecretKey` of each enabled connection) are never here:
+each is its entry of `VELPAY_CONNECTION_SECRETS` in the passport of the
+instance that uses the profile.

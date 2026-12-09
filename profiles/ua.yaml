@@ -1,0 +1,35 @@
+# The live profile of one instance (TZ 1.4, 7.4): its connection is the
+# merchant account of its shop, never a test one; the secret of that account
+# is in the instance's passport alone. Every field is required, no default:
+# the limits bound the amount charged, in minor units of UAH (1 to 149999
+# UAH), and the fee is written zero explicitly (TZ 6.3).
+currency: UAH
+channels:
+  - id: card
+    kind: card
+    direction: topup
+    connection: goodo_pro
+    method: card
+    limits: { min: 100, max: 14999900 }
+    fee: { percent: "0", fixed: 0, payer: person }
+  - id: apple_pay
+    kind: apple_pay
+    direction: topup
+    connection: goodo_pro
+    method: apple_pay
+    limits: { min: 100, max: 14999900 }
+    fee: { percent: "0", fixed: 0, payer: person }
+  - id: google_pay
+    kind: google_pay
+    direction: topup
+    connection: goodo_pro
+    method: google_pay
+    limits: { min: 100, max: 14999900 }
+    fee: { percent: "0", fixed: 0, payer: person }
+  - id: qr
+    kind: qr
+    direction: topup
+    connection: goodo_pro
+    method: qr
+    limits: { min: 100, max: 14999900 }
+    fee: { percent: "0", fixed: 0, payer: person }

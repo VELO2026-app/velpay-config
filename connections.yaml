@@ -13,6 +13,29 @@
 #       attempt:                  # how long an attempt to pay lives at
 #         lifetime_s: <whole, >= 1> # the agent (velpay, DM-260)
 #
-# velpay has no adapter yet, so no type is known and there is no connection:
-# the connection of the agent's public test merchant comes with its adapter.
-connections: {}
+# test_merch_n1 -- the agent's public test merchant (its documentation,
+# "Тестові реквізити"): the stands and previews (TZ 7.5, 13.10); its domain is
+# the one of the agent's example of Purchase. goodo_pro -- the shop's live
+# account (TZ 13.8, 13.9). pages -- how the page opens the agent's page for
+# each method, every method named: frame or external (DM-262); until the
+# measurement on the stand (DM-263) card and qr are framed, Apple Pay and
+# Google Pay open outside -- a new tag changes them, never code.
+connections:
+  test_merch_n1:
+    type: wayforpay
+    enabled: true
+    params:
+      merchantAccount: test_merch_n1
+      merchantDomainName: www.market.ua
+      pages: { card: frame, qr: frame, apple_pay: external, google_pay: external }
+    health: { failures: 3, retry_s: 30 }
+    attempt: { lifetime_s: 900 }
+  goodo_pro:
+    type: wayforpay
+    enabled: true
+    params:
+      merchantAccount: goodo_pro
+      merchantDomainName: goodo.space
+      pages: { card: frame, qr: frame, apple_pay: external, google_pay: external }
+    health: { failures: 3, retry_s: 30 }
+    attempt: { lifetime_s: 900 }
