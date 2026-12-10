@@ -54,6 +54,13 @@ the release of this package, then velpay moves its pin.
 | `ua-test` | test stands and previews: the agent's public test merchant `test_merch_n1` only, never a live connection |
 | `ua` | the live instance of the shop: its own account `goodo_pro`; its secret in that instance's passport alone |
 
-The secrets (`merchantSecretKey` of each enabled connection) are never here:
-each is its entry of `VELPAY_CONNECTION_SECRETS` in the passport of the
-instance that uses the profile.
+The secrets (`merchantSecretKey` of each connection) are never here: each is
+its entry of `VELPAY_CONNECTION_SECRETS` in the passport of the instance that
+uses the profile. An enabled connection the profile names needs its entry to
+start. A connection switched off or taken out of the profile still needs it
+while payments started on it are not finished: velpay finishes them by the
+agent's callbacks and its reconciliation (TZ 10.10). Keep the secret in the
+passport, and the connection in this package, until `/health` shows no
+`stranded` payments for it; a connection with started payments and no
+secret, or gone from the package, is `stranded` in `/health` and an error in
+velpay's log.

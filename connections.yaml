@@ -1,6 +1,8 @@
 # The connections of every profile: merchant accounts of agents, by
-# identifier. No secret is here: each enabled connection's secrets are its
-# entry of VELPAY_CONNECTION_SECRETS in the instance's passport.
+# identifier. No secret is here: each connection's secrets are its entry of
+# VELPAY_CONNECTION_SECRETS in the instance's passport -- an enabled one's
+# always; one switched off or taken out of the profile while payments started
+# on it are not finished (/health stranded, TZ 10.10).
 #
 #   connections:
 #     <id>:
