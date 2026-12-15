@@ -33,10 +33,14 @@ connection again, and the first success brings the channels back. This is the
 state of the running instance, not a change of the package: switching off is
 `enabled`.
 
-A connection's `attempt` is `{lifetime_s}`, whole and at least 1: how long an
-attempt to pay lives at the agent. velpay gives the agent this number with
-every payment and takes a pending attempt the agent no longer knows as
-expired after it.
+A connection's `attempt` is `{lifetime_s, per_minute}`, both whole and at
+least 1. `lifetime_s` -- how long an attempt to pay lives at the agent: velpay
+gives the agent this number with every payment and takes a pending attempt
+the agent no longer knows as expired after it. `per_minute` -- how many new
+orders at the agent the connection takes in any 60 seconds: over it velpay
+refuses the page before the agent is called (`agent_unavailable`, the page's
+alone), so no stream of tokens sends the merchant's agent more (velpay
+v0.9.0, DM-315). Both connections here take 60.
 
 Switching a connection off is a new tag with `enabled: false` (or the channel
 taken out of the profile) and that version in the passport -- no release of
