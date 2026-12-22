@@ -21,10 +21,15 @@ check is velpay's command, the one the machine runs before a deploy:
     python -m app.validate velpay-config <this directory>
 
 Files whose names start with `.` are the repository's and are not read; any
-other file in the root but `*.md` is refused. Every field is required and no
-money rule has a default: a zero fee is written `percent: "0"`, `fixed: 0`; no
-maximum is written `max: null`. Limits and the fixed fee are whole minor units
-of the profile's currency and bound the amount charged.
+other file in the root but `*.md` is refused. Every field is required, none
+has a default. A profile holds the structure of its channels -- id, kind,
+direction, connection, method -- never their numbers: the tariff of each
+channel (its fee and limits) is the instance's passport's, the parameter
+`VELPAY_CHANNEL_TARIFFS`, changed in the Panel (TZ 6.3, 10.4a; velpay v0.10.0,
+DM-330). Its form is velpay's (`backend/app/channel_tariffs.py`): a JSON object,
+a key per channel id, each `{percent, fixed, min, max}` -- strings, the
+amounts in major units of the profile's currency, `max` `""` for no maximum,
+a zero fee written explicitly. A channel with no tariff is not offered.
 
 A connection's `health` is `{failures, retry_s}`, both whole and at least 1:
 after `failures` errors in a row velpay takes the connection as unhealthy and
@@ -33,10 +38,12 @@ connection again, and the first success brings the channels back. This is the
 state of the running instance, not a change of the package: switching off is
 `enabled`.
 
-A connection's `attempt` is `{lifetime_s, per_minute}`, both whole and at
-least 1. `lifetime_s` -- how long an attempt to pay lives at the agent: velpay
-gives the agent this number with every payment and takes a pending attempt
-the agent no longer knows as expired after it. `per_minute` -- how many new
+A connection's `attempt` is `{lifetime_s, per_minute}`, both whole:
+`lifetime_s` at least 20, twice the core's timeout of a call of the agent
+(velpay v0.10.0, DM-331); `per_minute` at least 1. `lifetime_s` -- how long
+an attempt to pay lives at the agent: velpay gives the agent this number with
+every payment and takes a pending attempt the agent no longer knows as
+expired after it. `per_minute` -- how many new
 orders at the agent the connection takes in any 60 seconds: over it velpay
 refuses the page before the agent is called (`agent_unavailable`, the page's
 alone), so no stream of tokens sends the merchant's agent more (velpay
@@ -61,7 +68,10 @@ the release of this package, then velpay moves its pin.
 The secrets (`merchantSecretKey` of each connection) are never here: each is
 its entry of `VELPAY_CONNECTION_SECRETS` in the passport of the instance that
 uses the profile. An enabled connection the profile names needs its entry to
-start. A connection switched off or taken out of the profile still needs it
+take payments; without it velpay still starts, the connection is `no_secret`
+and offers nothing, and says so in `/health` (`details.secrets`, `warnings`)
+and in its log (velpay v0.10.0, DM-327). A connection switched off or taken
+out of the profile still needs it
 while payments started on it are not finished: velpay finishes them by the
 agent's callbacks and its reconciliation (TZ 10.10). Keep the secret in the
 passport, and the connection in this package, until `/health` shows no

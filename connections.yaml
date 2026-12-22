@@ -13,9 +13,11 @@
 #         failures: <whole, >= 1> # hidden; seconds between tries of an
 #         retry_s: <whole, >= 1>  # unhealthy one (velpay, DM-258)
 #       attempt:                  # how long an attempt to pay lives at
-#         lifetime_s: <whole, >= 1> # the agent (velpay, DM-260); how many
-#         per_minute: <whole, >= 1> # new orders at the agent it takes in
-#                                   # any 60 seconds (velpay, DM-315)
+#         lifetime_s: <whole, >= 20> # the agent (velpay, DM-260; at least
+#         per_minute: <whole, >= 1>  # twice the core's timeout of a call,
+#                                    # DM-331); how many new orders at the
+#                                    # agent it takes in any 60 seconds
+#                                    # (velpay, DM-315)
 #
 # test_merch_n1 -- the agent's public test merchant (its documentation,
 # "Тестові реквізити"): the stands and previews (TZ 7.5, 13.10); its domain is
