@@ -81,6 +81,7 @@ the release of this package, then velpay moves its pin.
 | -- | -- |
 | `ua-test` | test stands and previews: the agent's public test merchant `test_merch_n1` only, never a live connection |
 | `usd-test` | the same in USD: the sandbox `velth_sandbox` only, never a live connection; the `min` of its channel's tariff is no less than `0.50` |
+| `dev-test` | the test server where both agents are checked in one pass, in USD: a card of `test_merch_n1` (`card`) and a card of `velth_sandbox` (`card_embedded`), never a live connection; the page names both alike, their tariffs tell them apart; the `min` of `card_embedded` is no less than `0.50` |
 | `ua` | the live instance of the shop: its own account `goodo_pro`; its secret in that instance's passport alone |
 
 The secrets of a connection are never here -- `merchantSecretKey` of a

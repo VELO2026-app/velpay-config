@@ -1,0 +1,27 @@
+# The profile of the test server where both agents are checked in one pass
+# (TZ 7.5; DM-434): only test connections, never a live one -- the public test
+# merchant of the one, the sandbox of the other. Two channels of one kind:
+# velpay asks only that the ids differ, and the page names both buttons by the
+# kind, so on the page the tariffs tell them apart. Every field is required, no
+# default (TZ 6.3, 6.6). The tariff of each channel is the instance's
+# passport's, VELPAY_CHANNEL_TARIFFS (TZ 10.4a; DM-341): the min of
+# card_embedded no less than 0.50, the least its agent takes.
+#
+# USD on purpose (the owner, 2026-12-30): the documentation of test_merch_n1's
+# agent names UAH alone as the currency of an order
+# (wiki.wayforpay.com/en/view/852102), and whether it takes USD is what this
+# profile checks. A refusal by the currency, 1110, is an expected answer: the
+# page says agent_unavailable, /health warns from the third order, and the
+# other channel works on.
+currency: USD
+channels:
+  - id: card
+    kind: card
+    direction: topup
+    connection: test_merch_n1
+    method: card
+  - id: card_embedded
+    kind: card
+    direction: topup
+    connection: velth_sandbox
+    method: card
