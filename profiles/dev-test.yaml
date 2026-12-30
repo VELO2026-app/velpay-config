@@ -1,18 +1,22 @@
-# The profile of the test server where both agents are checked in one pass
-# (TZ 7.5; DM-434): only test connections, never a live one -- the public test
-# merchant of the one, the sandbox of the other. Two channels of one kind:
-# velpay asks only that the ids differ, and the page names both buttons by the
-# kind, so on the page the tariffs tell them apart. Every field is required, no
-# default (TZ 6.3, 6.6). The tariff of each channel is the instance's
-# passport's, VELPAY_CHANNEL_TARIFFS (TZ 10.4a; DM-341): the min of
-# card_embedded no less than 0.50, the least its agent takes.
+# The profile of the test server where every channel is checked (TZ 7.5;
+# DM-434, DM-436): the channels of the live profile ua, through the public
+# test merchant, then a card of the other agent's sandbox -- never a live
+# connection. Two channels are of one kind, card: velpay asks only that the
+# ids differ, and the page names both buttons by the kind, so on the page the
+# tariffs tell them apart. An invoice holds three live attempts at most
+# (velpay, too_many_attempts): five channels are checked on more than one
+# invoice. Every field is required, no default (TZ 6.3, 6.6). The tariff of
+# each channel is the instance's passport's, VELPAY_CHANNEL_TARIFFS (TZ 10.4a;
+# DM-341): the min of card_embedded no less than 0.50, the least its agent
+# takes.
 #
 # USD on purpose (the owner, 2026-12-30): the documentation of test_merch_n1's
 # agent names UAH alone as the currency of an order
 # (wiki.wayforpay.com/en/view/852102), and whether it takes USD is what this
-# profile checks. A refusal by the currency, 1110, is an expected answer: the
-# page says agent_unavailable, /health warns from the third order, and the
-# other channel works on.
+# profile checks, on all four of its channels. A refusal by the currency, 1110,
+# is an expected answer: the page says agent_unavailable, /health warns from
+# the third order of the connection, whichever its channels, and card_embedded
+# works on.
 currency: USD
 channels:
   - id: card
@@ -20,6 +24,21 @@ channels:
     direction: topup
     connection: test_merch_n1
     method: card
+  - id: apple_pay
+    kind: apple_pay
+    direction: topup
+    connection: test_merch_n1
+    method: apple_pay
+  - id: google_pay
+    kind: google_pay
+    direction: topup
+    connection: test_merch_n1
+    method: google_pay
+  - id: qr
+    kind: qr
+    direction: topup
+    connection: test_merch_n1
+    method: qr
   - id: card_embedded
     kind: card
     direction: topup
