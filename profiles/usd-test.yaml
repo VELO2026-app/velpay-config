@@ -1,0 +1,12 @@
+# The profile of the test stands and previews in USD (TZ 7.5; DM-383): only the
+# sandbox of the agent, never a live connection. Every field is required, no
+# default (TZ 6.3, 6.6). The tariff of the channel is the instance's
+# passport's, VELPAY_CHANNEL_TARIFFS (TZ 10.4a; DM-341): its min no less than
+# 0.50, the least the agent takes.
+currency: USD
+channels:
+  - id: card
+    kind: card
+    direction: topup
+    connection: velth_sandbox
+    method: card

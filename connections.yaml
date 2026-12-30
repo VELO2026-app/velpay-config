@@ -6,26 +6,39 @@
 #
 #   connections:
 #     <id>:
-#       type: <the name of an adapter of velpay>
+#       type: <the name of an agent: agents/<type>.yaml>
 #       enabled: true | false     # false switches it off (TZ 10.10)
-#       params: { ... }           # the schema the adapter declares
+#       params: { ... }           # those the agent's file declares, and pages
 #       health:                   # errors in a row before its channels are
 #         failures: <whole, >= 1> # hidden; seconds between tries of an
 #         retry_s: <whole, >= 1>  # unhealthy one (velpay, DM-258)
 #       attempt:                  # how long an attempt to pay lives at
 #         lifetime_s: <whole, >= 20> # the agent (velpay, DM-260; at least
 #         per_minute: <whole, >= 1>  # twice the core's timeout of a call,
-#                                    # DM-331); how many new orders at the
-#                                    # agent it takes in any 60 seconds
+#                                    # DM-331, and within the agent's own
+#                                    # lifetime, DM-409); how many new orders
+#                                    # at the agent it takes in any 60 seconds
 #                                    # (velpay, DM-315)
+#       reconcile:                # the agent is asked of a payment whose
+#         first_s: <whole, >= 20> # status has not changed for first_s, then
+#         every_s: <whole, >= 30> # once every every_s (velpay, DM-371)
 #
 # test_merch_n1 -- the agent's public test merchant (its documentation,
 # "Тестові реквізити"): the stands and previews (TZ 7.5, 13.10); its domain is
 # the one of the agent's example of Purchase. goodo_pro -- the shop's live
-# account (TZ 13.8, 13.9). pages -- how the page opens the agent's page for
-# each method, every method named: frame or external (DM-262); until the
-# measurement on the stand (DM-263) card and qr are framed, Apple Pay and
-# Google Pay open outside -- a new tag changes them, never code.
+# account (TZ 13.8, 13.9). velth_sandbox -- the sandbox of a Stripe account,
+# test money alone: its name is in the address of the webhook given in the
+# agent's cabinet (/v1/callback/velth_sandbox) and is its key in
+# VELPAY_CONNECTION_SECRETS; taxCode -- "General - Electronically Supplied
+# Services", of the list of Managed Payments
+# (docs.stripe.com/payments/managed-payments/eligibility); lifetime_s -- the
+# least the agent's file lets.
+#
+# pages -- how the page opens the agent's form for each method, every method
+# named. frame or external, for an agent with a page of its own (DM-262):
+# until the measurement on the stand (DM-263) card and qr are framed, Apple Pay
+# and Google Pay open outside. embedded, for an agent whose form velpay's page
+# puts up itself (DM-372). A new tag changes them, never code.
 connections:
   test_merch_n1:
     type: wayforpay
@@ -36,6 +49,7 @@ connections:
       pages: { card: frame, qr: frame, apple_pay: external, google_pay: external }
     health: { failures: 3, retry_s: 30 }
     attempt: { lifetime_s: 900, per_minute: 60 }
+    reconcile: { first_s: 60, every_s: 30 }
   goodo_pro:
     type: wayforpay
     enabled: true
@@ -45,3 +59,13 @@ connections:
       pages: { card: frame, qr: frame, apple_pay: external, google_pay: external }
     health: { failures: 3, retry_s: 30 }
     attempt: { lifetime_s: 900, per_minute: 60 }
+    reconcile: { first_s: 60, every_s: 30 }
+  velth_sandbox:
+    type: stripe
+    enabled: true
+    params:
+      taxCode: txcd_10000000
+      pages: { card: embedded }
+    health: { failures: 3, retry_s: 30 }
+    attempt: { lifetime_s: 1860, per_minute: 60 }
+    reconcile: { first_s: 60, every_s: 120 }
